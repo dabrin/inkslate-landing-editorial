@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>InkSlate — Booking that respects the craft</title>
+<meta name="description" content="A link-based booking platform built for tattoo studios, barbershops and beauty salons. No app downloads, no scheduling chaos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* ─── V1 Editorial ─── */
+.v1-nav {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 32px;
+  background: rgba(11,11,16,0.78);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.v1-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.v1-brand .glyph {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--cover-from), var(--cover-to));
+  display: grid; place-items: center;
+  font-family: var(--display); font-style: italic; font-weight: 600; font-size: 18px;
+  color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+.v1-nav-links { display: flex; gap: 28px; font-size: 13px; color: var(--text-dim); }
+.v1-nav-links a:hover { color: var(--text); }
+.v1-nav-right { display: flex; align-items: center; gap: 14px; }
+@media (max-width: 720px) { .v1-nav-links { display: none; } .v1-nav { padding: 14px 20px; } }
+
+/* Hero — magazine cover style */
+.v1-hero {
+  position: relative;
+  padding: 120px 0 80px;
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.v1-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(900px 500px at 80% 0%, rgba(124,92,255,0.18), transparent 60%);
+  pointer-events: none;
+}
+.v1-hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 60px; align-items: center; }
+@media (max-width: 880px) { .v1-hero-grid { grid-template-columns: 1fr; } }
+
+.v1-hero h1 {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: clamp(56px, 9vw, 132px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  margin: 24px 0 28px;
+}
+.v1-hero h1 .accent { color: var(--accent); }
+.v1-hero p.lede {
+  font-size: 19px; color: var(--text-dim); max-width: 480px;
+  line-height: 1.55;
+}
+.v1-hero-cta { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
+.v1-hero-meta {
+  display: flex; gap: 24px; margin-top: 48px;
+  padding-top: 24px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--text-mute);
+}
+.v1-hero-meta strong { color: var(--text); font-weight: 500; display: block; font-size: 13px; }
+
+/* Hero phone art */
+.v1-hero-art { position: relative; height: 600px; display: grid; place-items: center; }
+.v1-hero-art .phone-back {
+  position: absolute; left: 50%; top: 50%; transform: translate(-65%, -45%) rotate(-6deg);
+  filter: blur(0.3px); opacity: 0.85;
+}
+.v1-hero-art .phone-front {
+  position: relative; transform: translate(15%, 5%) rotate(4deg);
+  z-index: 2;
+}
+.v1-hero-art .glow {
+  position: absolute; inset: -10%; pointer-events: none;
+  background: radial-gradient(60% 50% at 50% 50%, rgba(124,92,255,0.25), transparent 70%);
+  animation: inkPulse 6s ease-in-out infinite;
+}
+@media (max-width: 880px) { .v1-hero-art { height: 480px; } }
+
+/* Section heading */
+.v1-section-head { display: flex; align-items: end; justify-content: space-between; margin-bottom: 60px; gap: 40px; flex-wrap: wrap; }
+.v1-section-head h2 {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: clamp(40px, 5vw, 72px); line-height: 0.98; letter-spacing: -0.015em;
+  margin: 0; max-width: 700px;
+}
+.v1-section-head .desc { color: var(--text-dim); max-width: 360px; font-size: 15px; }
+
+/* For whom */
+.v1-for { border-bottom: 1px solid var(--border); }
+.v1-for-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+@media (max-width: 880px) { .v1-for-grid { grid-template-columns: 1fr; } }
+.v1-for-card {
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  transition: border-color 200ms ease, transform 200ms ease;
+}
+.v1-for-card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+.v1-for-card .badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600;
+  margin-bottom: 24px;
+}
+.v1-for-card h3 {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 30px; line-height: 1.05; margin: 0 0 12px;
+}
+.v1-for-card p { color: var(--text-dim); font-size: 14px; margin: 0 0 18px; }
+.v1-for-card ul { padding: 0; margin: 0; list-style: none; display: grid; gap: 8px; }
+.v1-for-card li { font-size: 13px; color: var(--text-dim); display: flex; gap: 10px; align-items: flex-start; }
+.v1-for-card li::before { content: '·'; color: var(--accent); font-size: 22px; line-height: 0.5; }
+
+/* How it works */
+.v1-how { border-bottom: 1px solid var(--border); }
+.v1-how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--border); }
+@media (max-width: 880px) { .v1-how-grid { grid-template-columns: 1fr; } }
+.v1-how-step {
+  padding: 36px 24px 36px 0; border-right: 1px solid var(--border);
+  position: relative;
+}
+.v1-how-step:last-child { border-right: 0; padding-right: 0; }
+@media (max-width: 880px) { .v1-how-step { border-right: 0; border-bottom: 1px solid var(--border); padding: 28px 0; } .v1-how-step:last-child { border-bottom: 0; } }
+.v1-how-step .num {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 56px; line-height: 1; color: var(--accent);
+  margin-bottom: 14px;
+}
+.v1-how-step h4 { font-size: 17px; font-weight: 600; margin: 0 0 10px; }
+.v1-how-step p { color: var(--text-dim); font-size: 13.5px; margin: 0; line-height: 1.55; }
+
+/* Features grid */
+.v1-features { border-bottom: 1px solid var(--border); }
+.v1-features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+@media (max-width: 880px) { .v1-features-grid { grid-template-columns: 1fr; } }
+.v1-feat { padding: 28px; background: var(--bg); transition: background 200ms ease; }
+.v1-feat:hover { background: var(--surface); }
+.v1-feat .icon-wrap {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; margin-bottom: 18px;
+}
+.v1-feat h4 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.v1-feat p { color: var(--text-dim); font-size: 13px; margin: 0; line-height: 1.55; }
+
+/* Pricing */
+.v1-pricing { border-bottom: 1px solid var(--border); }
+.v1-pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+@media (max-width: 880px) { .v1-pricing-grid { grid-template-columns: 1fr; } }
+.v1-plan {
+  padding: 36px 28px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  display: flex; flex-direction: column;
+}
+.v1-plan.featured { border-color: var(--accent); position: relative; box-shadow: 0 0 0 1px var(--accent), 0 30px 60px rgba(124,92,255,0.12); }
+.v1-plan.featured::before {
+  content: 'Most popular'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  padding: 4px 12px; border-radius: 999px; background: var(--accent); color: #fff;
+  font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600;
+}
+.v1-plan[data-lang-pop='es'].featured::before { content: attr(data-pop-es); }
+.v1-plan h4 {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 28px; margin: 0 0 6px;
+}
+.v1-plan .tag { color: var(--text-dim); font-size: 13px; margin-bottom: 24px; }
+.v1-plan .price {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 56px; line-height: 1; margin-bottom: 4px; letter-spacing: -0.015em;
+}
+.v1-plan .price small { font-family: var(--body); font-style: normal; font-size: 13px; color: var(--text-mute); font-weight: 500; }
+.v1-plan .meta { font-size: 12px; color: var(--text-mute); margin-bottom: 22px; }
+.v1-plan ul { padding: 0; margin: 0 0 28px; list-style: none; display: grid; gap: 10px; flex: 1; }
+.v1-plan li { font-size: 13.5px; color: var(--text-dim); display: flex; gap: 10px; }
+.v1-plan li::before { content: '✓'; color: var(--good); font-size: 13px; }
+.v1-plan .btn { width: 100%; justify-content: center; }
+
+/* About */
+.v1-about { border-bottom: 1px solid var(--border); }
+.v1-about-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 60px; align-items: center; }
+@media (max-width: 880px) { .v1-about-grid { grid-template-columns: 1fr; } }
+.v1-portrait {
+  aspect-ratio: 4/5; border-radius: 22px;
+  background:
+    radial-gradient(80% 80% at 30% 20%, rgba(124,92,255,0.4), transparent 60%),
+    linear-gradient(135deg, #2A1F4A 0%, #0E0A1F 100%);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  display: grid; place-items: center;
+}
+.v1-portrait::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.5), transparent 50%),
+    radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.4), transparent 50%),
+    radial-gradient(1.5px 1.5px at 60% 80%, rgba(255,255,255,0.3), transparent 50%),
+    radial-gradient(1px 1px at 30% 70%, rgba(255,255,255,0.5), transparent 50%);
+}
+.v1-portrait .initial {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 200px; color: rgba(255,255,255,0.95);
+  position: relative; z-index: 2;
+  line-height: 1;
+}
+.v1-about h3 {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: clamp(36px, 4vw, 56px); line-height: 1.0; margin: 0 0 24px;
+}
+.v1-about p { color: var(--text-dim); font-size: 16px; margin: 0 0 18px; line-height: 1.65; }
+.v1-about .signature {
+  display: flex; align-items: center; gap: 14px; margin-top: 32px;
+  padding-top: 24px; border-top: 1px solid var(--border);
+}
+.v1-about .signature .role { font-size: 13px; color: var(--text-mute); }
+.v1-about .signature strong { display: block; color: var(--text); font-size: 15px; font-weight: 500; }
+
+/* CTA band */
+.v1-cta-band {
+  padding: 110px 0;
+  text-align: center;
+  position: relative; overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.v1-cta-band::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(800px 400px at 50% 100%, rgba(124,92,255,0.22), transparent 70%);
+}
+.v1-cta-band > * { position: relative; }
+.v1-cta-band h2 {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: clamp(48px, 7vw, 96px); line-height: 0.95; margin: 12px 0 24px;
+}
+.v1-cta-band p { color: var(--text-dim); max-width: 540px; margin: 0 auto 36px; font-size: 17px; }
+.v1-cta-band .btns { display: inline-flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+/* Footer */
+.v1-footer { padding: 60px 0 40px; }
+.v1-footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--border); }
+@media (max-width: 720px) { .v1-footer-grid { grid-template-columns: 1fr; gap: 28px; } }
+.v1-footer h5 { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-mute); margin: 0 0 16px; font-weight: 600; }
+.v1-footer-links { display: grid; gap: 10px; font-size: 13px; color: var(--text-dim); }
+.v1-footer-links a:hover { color: var(--text); }
+.v1-footer-bottom {
+  display: flex; justify-content: space-between; padding-top: 24px;
+  font-size: 12px; color: var(--text-mute);
+  flex-wrap: wrap; gap: 16px;
+}
+
+/* Mini phone preview SVG inside hero */
+.mini-status { display: flex; justify-content: space-between; padding: 14px 24px 8px; font-size: 11px; }
+.mini-cover {
+  height: 38%; background: linear-gradient(135deg, var(--cover-from), var(--cover-to));
+  position: relative; overflow: hidden;
+}
+.mini-cover::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(60% 80% at 30% 20%, rgba(124,92,255,0.3), transparent 70%);
+}
+.mini-cover .gly {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 64px; color: rgba(255,255,255,0.9);
+}
+.mini-body { padding: 18px 16px; }
+.mini-body .eyebrow-tag { font-size: 9px; color: var(--text-mute); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 6px; }
+.mini-body .title {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 22px; line-height: 1.08; margin-bottom: 14px;
+}
+.mini-row {
+  padding: 10px 12px; margin-bottom: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px;
+}
+.mini-row .price { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 15px; }
+.mini-row.hi { border-color: var(--accent); background: var(--accent-soft); }
+.mini-cta {
+  position: absolute; bottom: 16px; left: 16px; right: 16px;
+  background: var(--accent); color: #fff; text-align: center;
+  padding: 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+
+/* Phone variant 2 — confirmation */
+.mini-confirm { padding: 60px 16px 16px; text-align: center; }
+.mini-confirm .checkbubble {
+  width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 18px;
+  background: var(--good); display: grid; place-items: center;
+  box-shadow: 0 0 0 8px rgba(91,216,154,0.15);
+}
+.mini-confirm h5 {
+  font-family: var(--display); font-style: italic; font-weight: 500;
+  font-size: 22px; margin: 0 0 6px;
+}
+.mini-confirm p { font-size: 11px; color: var(--text-dim); margin: 0 0 16px; }
+.mini-confirm .code {
+  display: inline-block; padding: 6px 12px;
+  border: 1px dashed var(--border-hi); border-radius: 8px;
+  font-family: var(--mono); font-size: 12px; color: var(--text);
+  margin-bottom: 12px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="v1-nav">
+  <div class="v1-brand">
+    <div class="glyph">I</div>
+    <strong>InkSlate</strong>
+  </div>
+  <div class="v1-nav-links">
+    <a href="#how" data-en="How it works" data-es="Cómo funciona">How it works</a>
+    <a href="#features" data-en="Features" data-es="Funciones">Features</a>
+    <a href="#pricing" data-en="Pricing" data-es="Precios">Pricing</a>
+    <a href="#about" data-en="About" data-es="Sobre">About</a>
+  </div>
+  <div class="v1-nav-right">
+    <div class="lang-toggle">
+      <button data-lang="en">EN</button>
+      <button data-lang="es">ES</button>
+    </div>
+    <a href="#waitlist" class="btn btn-ghost" data-en="Join waitlist" data-es="Lista de espera">Join waitlist</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="v1-hero">
+  <div class="container">
+    <div class="v1-hero-grid">
+      <div>
+        <div class="eyebrow" data-en="Issue 01 · For independent studios" data-es="Edición 01 · Para estudios independientes">Issue 01 · For independent studios</div>
+        <h1>
+          <span data-en="Booking that respects" data-es="Reservas que respetan">Booking that respects</span><br/>
+          <em class="accent" data-en="the craft." data-es="el oficio.">the craft.</em>
+        </h1>
+        <p class="lede" data-en="A link-based booking platform for tattoo studios, barbershops and beauty salons. No app downloads, no scheduling chaos — just a beautiful page your clients actually use."
+           data-es="Una plataforma de reservas basada en un link, para estudios de tatuaje, barberías y salones. Sin apps que descargar, sin caos de agenda — solo una página hermosa que tus clientes sí usan.">
+          A link-based booking platform for tattoo studios, barbershops and beauty salons. No app downloads, no scheduling chaos — just a beautiful page your clients actually use.
+        </p>
+        <div class="v1-hero-cta">
+          <a href="#waitlist" class="btn btn-primary" data-en="Join the waitlist →" data-es="Únete a la lista →">Join the waitlist →</a>
+          <a href="#sales" class="btn btn-ghost" data-en="Talk to sales" data-es="Habla con ventas">Talk to sales</a>
+        </div>
+        <div class="v1-hero-meta">
+          <div>
+            <strong data-en="No-account booking" data-es="Reserva sin cuenta">No-account booking</strong>
+            <span data-en="Clients book in 60 seconds" data-es="Reservan en 60 segundos">Clients book in 60 seconds</span>
+          </div>
+          <div>
+            <strong data-en="SINPE-ready" data-es="Listo para SINPE">SINPE-ready</strong>
+            <span data-en="Built for Costa Rica first" data-es="Pensado para Costa Rica primero">Built for Costa Rica first</span>
+          </div>
+        </div>
+      </div>
+      <div class="v1-hero-art">
+        <div class="glow"></div>
+        <!-- Back phone -->
+        <div class="phone phone-back">
+          <div class="phone-screen">
+            <div class="phone-status mono"><span>9:41</span><span>●●●</span></div>
+            <div class="mini-status"></div>
+            <div class="mini-cover">
+              <div class="gly">I</div>
+            </div>
+            <div class="mini-body">
+              <div class="eyebrow-tag" data-en="Tattoo studio" data-es="Estudio de tatuaje">Tattoo studio</div>
+              <div class="title">Hollow Hand <em>Tattoo</em></div>
+              <div class="mini-row">
+                <span data-en="Fine line · small" data-es="Linea fina · pequeño">Fine line · small</span>
+                <span class="price">₡60K</span>
+              </div>
+              <div class="mini-row hi">
+                <span data-en="Blackwork · medium" data-es="Blackwork · mediano">Blackwork · medium</span>
+                <span class="price">₡132K</span>
+              </div>
+              <div class="mini-row">
+                <span data-en="Custom design" data-es="Diseño personal">Custom design</span>
+                <span class="price">₡192K</span>
+              </div>
+            </div>
+            <div class="mini-cta" data-en="Book a Tattoo →" data-es="Agenda un Tatuaje →">Book a Tattoo →</div>
+          </div>
+        </div>
+        <!-- Front phone -->
+        <div class="phone phone-front">
+          <div class="phone-screen">
+            <div class="phone-status mono"><span>9:41</span><span>●●●</span></div>
+            <div class="mini-confirm">
+              <div class="checkbubble">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="eyebrow-tag" data-en="Confirmation" data-es="Confirmación">Confirmation</div>
+              <h5 data-en="You're booked." data-es="¡Reserva hecha!">You're booked.</h5>
+              <p data-en="Save the link to come back later." data-es="Guarda el link para volver luego.">Save the link to come back later.</p>
+              <div class="code">INK-7Q4F2</div>
+              <div style="margin-top: 12px; padding: 10px 14px; border: 1px solid var(--border-hi); border-radius: 12px; font-size: 11px; color: var(--text-dim); text-align:left;">
+                <div style="font-size: 9px; color: var(--text-mute); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 4px;" data-en="When" data-es="Cuándo">When</div>
+                <div data-en="Wed · 14:00 · with Mara" data-es="Mié · 14:00 · con Mara">Wed · 14:00 · with Mara</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- FOR WHOM -->
+<section class="v1-for section" id="for">
+  <div class="container">
+    <div class="v1-section-head">
+      <div>
+        <div class="eyebrow" data-en="01 · For whom" data-es="01 · Para quién">01 · For whom</div>
+        <h2 data-en="Built for studios that take their craft seriously." data-es="Hecho para estudios que se toman el oficio en serio.">Built for studios that take their craft seriously.</h2>
+      </div>
+      <div class="desc" data-en="One platform, three disciplines. The booking flow is the same; the details are tuned to how each one actually works." data-es="Una plataforma, tres disciplinas. El flujo es el mismo; los detalles se ajustan a cómo trabaja cada uno.">
+        One platform, three disciplines. The booking flow is the same; the details are tuned to how each one actually works.
+      </div>
+    </div>
+    <div class="v1-for-grid">
+      <div class="v1-for-card">
+        <div class="badge" data-en="Tattoo studios" data-es="Estudios de tatuaje">Tattoo studios</div>
+        <h3 data-en="Sessions, briefs, deposits." data-es="Sesiones, briefs, depósitos.">Sessions, briefs, deposits.</h3>
+        <p data-en="Move clients from DM chaos to a single link. Collect references, approve a deposit, lock the slot." data-es="Saca a los clientes del caos de los DMs a un único link. Recibe referencias, aprueba el depósito, asegura el espacio.">
+          Move clients from DM chaos to a single link. Collect references, approve a deposit, lock the slot.
+        </p>
+        <ul>
+          <li data-en="SINPE Móvil receipt review" data-es="Revisión de comprobante SINPE">SINPE Móvil receipt review</li>
+          <li data-en="Reference upload + artist reply" data-es="Subida de referencias + respuesta del artista">Reference upload + artist reply</li>
+          <li data-en="Per-artist availability" data-es="Disponibilidad por artista">Per-artist availability</li>
+        </ul>
+      </div>
+      <div class="v1-for-card">
+        <div class="badge" data-en="Barbershops" data-es="Barberías">Barbershops</div>
+        <h3 data-en="High-volume, on the dot." data-es="Alto volumen, puntuales.">High-volume, on the dot.</h3>
+        <p data-en="A barbershop runs on speed. The day view shows you the next 12 hours; clients pick a slot and walk in." data-es="Una barbería corre por velocidad. La vista de hoy muestra las próximas 12 horas; los clientes eligen un slot y entran.">
+          A barbershop runs on speed. The day view shows you the next 12 hours; clients pick a slot and walk in.
+        </p>
+        <ul>
+          <li data-en="3-tap booking" data-es="Reserva en 3 toques">3-tap booking</li>
+          <li data-en="No-deposit option" data-es="Opción sin depósito">No-deposit option</li>
+          <li data-en="Walk-in friendly slots" data-es="Slots amigables a walk-ins">Walk-in friendly slots</li>
+        </ul>
+      </div>
+      <div class="v1-for-card">
+        <div class="badge" data-en="Beauty salons" data-es="Salones de belleza">Beauty salons</div>
+        <h3 data-en="Long sessions, repeat clients." data-es="Sesiones largas, clientes habituales.">Long sessions, repeat clients.</h3>
+        <p data-en="Color, highlights, brows — multi-step services with buffers between bookings, and a memory for who's been before." data-es="Color, mechas, cejas — servicios de varios pasos con buffers entre citas, y memoria de quién ya vino.">
+          Color, highlights, brows — multi-step services with buffers between bookings, and a memory for who's been before.
+        </p>
+        <ul>
+          <li data-en="Service buffers + max-per-day" data-es="Buffers + máximo por día">Service buffers + max-per-day</li>
+          <li data-en="Returning client recognition" data-es="Reconocimiento de clientes habituales">Returning client recognition</li>
+          <li data-en="Multi-language client UI" data-es="Interfaz multi-idioma">Multi-language client UI</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="v1-how section" id="how">
+  <div class="container">
+    <div class="v1-section-head">
+      <div>
+        <div class="eyebrow" data-en="02 · How it works" data-es="02 · Cómo funciona">02 · How it works</div>
+        <h2 data-en="From link in bio to confirmed slot, in four steps." data-es="Del link en bio al slot confirmado, en cuatro pasos.">From link in bio to confirmed slot, in four steps.</h2>
+      </div>
+    </div>
+    <div class="v1-how-grid">
+      <div class="v1-how-step">
+        <div class="num">01</div>
+        <h4 data-en="Drop your link" data-es="Pone tu link">Drop your link</h4>
+        <p data-en="One URL goes in your Instagram bio. Clients land on your studio page — no app, no signup, no friction." data-es="Una URL va en tu bio de Instagram. Los clientes caen en tu página — sin app, sin signup, sin fricción.">Drop your link in your Instagram bio. Clients land on your studio page — no app, no signup, no friction.</p>
+      </div>
+      <div class="v1-how-step">
+        <div class="num">02</div>
+        <h4 data-en="They pick & request" data-es="Ellos eligen y piden">They pick & request</h4>
+        <p data-en="Service, artist, time, deposit — all in one flow. The request hits your dashboard with status “pending.”" data-es="Servicio, artista, hora, depósito — todo en un flujo. La solicitud llega a tu panel como “pendiente”.">Service, artist, time, deposit — all in one flow. The request hits your dashboard with status "pending."</p>
+      </div>
+      <div class="v1-how-step">
+        <div class="num">03</div>
+        <h4 data-en="You review & confirm" data-es="Tú revisas y confirmas">You review & confirm</h4>
+        <p data-en="Approve the deposit receipt with one tap. The booking flips to confirmed and the client gets their code." data-es="Aprueba el comprobante con un toque. La reserva se confirma y el cliente recibe su código.">Approve the deposit receipt with one tap. The booking flips to confirmed and the client gets their code.</p>
+      </div>
+      <div class="v1-how-step">
+        <div class="num">04</div>
+        <h4 data-en="Show up & work" data-es="Aparezcan y a trabajar">Show up & work</h4>
+        <p data-en="Both sides know the brief, the time, and the price. No DMs, no missed calls, no awkward back-and-forth." data-es="Ambos lados saben el brief, la hora y el precio. Sin DMs, sin llamadas perdidas, sin idas y vueltas.">Both sides know the brief, the time, and the price. No DMs, no missed calls, no awkward back-and-forth.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="v1-features section" id="features">
+  <div class="container">
+    <div class="v1-section-head">
+      <div>
+        <div class="eyebrow" data-en="03 · Features" data-es="03 · Funciones">03 · Features</div>
+        <h2 data-en="Every detail, considered." data-es="Cada detalle, considerado.">Every detail, considered.</h2>
+      </div>
+      <div class="desc" data-en="Not a bloated CRM. Just the things a studio actually needs to run a calm, professional booking flow." data-es="No es un CRM inflado. Solo lo que un estudio realmente necesita para correr una agenda tranquila y profesional.">
+        Not a bloated CRM. Just the things a studio actually needs to run a calm, professional booking flow.
+      </div>
+    </div>
+    <div class="v1-features-grid">
+      <div class="v1-feat">
+        <div class="icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></div>
+        <h4 data-en="Day view + timeline" data-es="Vista de hoy + timeline">Day view + timeline</h4>
+        <p data-en="Today's bookings as a list, or as a multi-artist vertical timeline. Switch in a tap." data-es="Las reservas de hoy como lista, o como timeline vertical por artista. Cambias con un toque.">Today's bookings as a list, or as a multi-artist vertical timeline. Switch in a tap.</p>
+      </div>
+      <div class="v1-feat">
+        <div class="icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3v4a1 1 0 0 0 1 1h4M5 3h9l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M9 13l2 2 4-4"/></svg></div>
+        <h4 data-en="Deposit review queue" data-es="Cola de revisión de depósitos">Deposit review queue</h4>
+        <p data-en="Receipts arrive in a single queue. Approve or reject with a note — clients see your reason instantly." data-es="Los comprobantes llegan a una sola cola. Aprueba o rechaza con una nota — los clientes ven tu razón al instante.">Receipts arrive in a single queue. Approve or reject with a note — clients see your reason instantly.</p>
+      </div>
+      <div class="v1-feat">
+        <div class="icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h4 data-en="Per-artist availability" data-es="Disponibilidad por artista">Per-artist availability</h4>
+        <p data-en="Each artist sets their hours, slot length, buffer, and max bookings. The studio composes the calendar." data-es="Cada artista define sus horas, duración de slot, buffer y máximo de reservas. El estudio compone la agenda.">Each artist sets their hours, slot length, buffer, and max bookings. The studio composes the calendar.</p>
+      </div>
+      <div class="v1-feat">
+        <div class="icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M8 14h3"/></svg></div>
+        <h4 data-en="Brief + reply" data-es="Brief + respuesta">Brief + reply</h4>
+        <p data-en="Clients send up to 2 references and a note. Artists reply with sketches, message, and a lock-in toggle." data-es="Los clientes envían hasta 2 referencias y una nota. Los artistas responden con sketches, mensaje y un toggle para confirmar.">Clients send up to 2 references and a note. Artists reply with sketches, message, and a lock-in toggle.</p>
+      </div>
+      <div class="v1-feat">
+        <div class="icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.5 8.5 0 1 1-3.4-6.8L21 3v6h-6"/></svg></div>
+        <h4 data-en="Google Calendar sync" data-es="Sincronía con Google Calendar">Google Calendar sync</h4>
+        <p data-en="Two-way sync per artist. External events block booking slots; new bookings push to the artist's calendar." data-es="Sincronía de doble vía por artista. Eventos externos bloquean slots; nuevas reservas se envían al calendario del artista.">Two-way sync per artist. External events block booking slots; new bookings push to the artist's calendar.</p>
+      </div>
+      <div class="v1-feat">
+        <div class="icon-wrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h18l-2 14H5L3 5zM8 9v6M12 9v6M16 9v6"/></svg></div>
+        <h4 data-en="No-account clients" data-es="Clientes sin cuenta">No-account clients</h4>
+        <p data-en="Bookings are saved to the device. A magic email link lets clients pick up where they left off on any phone." data-es="Las reservas se guardan en el dispositivo. Un magic link por email les permite continuar en cualquier teléfono.">Bookings are saved to the device. A magic email link lets clients pick up where they left off on any phone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="v1-pricing section" id="pricing">
+  <div class="container">
+    <div class="v1-section-head">
+      <div>
+        <div class="eyebrow" data-en="04 · Pricing" data-es="04 · Precios">04 · Pricing</div>
+        <h2 data-en="Simple plans. No per-booking fees." data-es="Planes simples. Sin comisiones por reserva.">Simple plans. No per-booking fees.</h2>
+      </div>
+      <div class="desc" data-en="Start free while you set up. Upgrade when your studio grows. Cancel anytime." data-es="Empieza gratis mientras configuras. Sube de plan cuando el estudio crezca. Cancela cuando quieras.">
+        Start free while you set up. Upgrade when your studio grows. Cancel anytime.
+      </div>
+    </div>
+    <div class="v1-pricing-grid">
+      <div class="v1-plan">
+        <h4 data-en="Solo" data-es="Solo">Solo</h4>
+        <div class="tag" data-en="One artist · solo studio" data-es="Un artista · estudio solo">One artist · solo studio</div>
+        <div class="price">₡0 <small data-en="/mo" data-es="/mes">/mo</small></div>
+        <div class="meta" data-en="Free forever · 1 artist" data-es="Gratis para siempre · 1 artista">Free forever · 1 artist</div>
+        <ul>
+          <li data-en="Booking page + booking flow" data-es="Página de reserva + flujo">Booking page + booking flow</li>
+          <li data-en="50 bookings / month" data-es="50 reservas / mes">50 bookings / month</li>
+          <li data-en="SINPE / Venmo receipt review" data-es="Revisión de SINPE / Venmo">SINPE / Venmo receipt review</li>
+          <li data-en="Email support" data-es="Soporte por email">Email support</li>
+        </ul>
+        <a href="#waitlist" class="btn btn-ghost" data-en="Start free" data-es="Empieza gratis">Start free</a>
+      </div>
+      <div class="v1-plan featured" data-pop-en="Most popular" data-pop-es="Más popular">
+        <h4 data-en="Studio" data-es="Estudio">Studio</h4>
+        <div class="tag" data-en="2–5 artists · most studios" data-es="2–5 artistas · la mayoría">2–5 artists · most studios</div>
+        <div class="price">₡18K <small data-en="/mo" data-es="/mes">/mo</small></div>
+        <div class="meta" data-en="≈ $30 USD · billed monthly" data-es="≈ $30 USD · mensual">≈ $30 USD · billed monthly</div>
+        <ul>
+          <li data-en="Everything in Solo" data-es="Todo lo de Solo">Everything in Solo</li>
+          <li data-en="Unlimited bookings" data-es="Reservas ilimitadas">Unlimited bookings</li>
+          <li data-en="Brief + artist reply" data-es="Brief + respuesta del artista">Brief + artist reply</li>
+          <li data-en="Google Calendar sync" data-es="Sincronía con Google Calendar">Google Calendar sync</li>
+          <li data-en="WhatsApp shortcuts" data-es="Atajos a WhatsApp">WhatsApp shortcuts</li>
+          <li data-en="Priority support" data-es="Soporte prioritario">Priority support</li>
+        </ul>
+        <a href="#waitlist" class="btn btn-primary" data-en="Join waitlist" data-es="Únete a la lista">Join waitlist</a>
+      </div>
+      <div class="v1-plan">
+        <h4 data-en="Atelier" data-es="Atelier">Atelier</h4>
+        <div class="tag" data-en="Multi-location · custom" data-es="Multi-local · custom">Multi-location · custom</div>
+        <div class="price" data-en="Let's talk" data-es="Hablemos">Let's talk</div>
+        <div class="meta" data-en="Pricing tailored to your team" data-es="Precio a la medida de tu equipo">Pricing tailored to your team</div>
+        <ul>
+          <li data-en="Everything in Studio" data-es="Todo lo de Estudio">Everything in Studio</li>
+          <li data-en="Multi-location dashboards" data-es="Paneles multi-local">Multi-location dashboards</li>
+          <li data-en="Custom branding & domain" data-es="Branding y dominio custom">Custom branding & domain</li>
+          <li data-en="Onboarding workshop" data-es="Workshop de onboarding">Onboarding workshop</li>
+          <li data-en="Dedicated support line" data-es="Línea de soporte dedicada">Dedicated support line</li>
+        </ul>
+        <a href="#sales" class="btn btn-ghost" data-en="Talk to sales" data-es="Habla con ventas">Talk to sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="v1-about section" id="about">
+  <div class="container">
+    <div class="v1-about-grid">
+      <div class="v1-portrait"><span class="initial">D</span></div>
+      <div>
+        <div class="eyebrow" data-en="05 · About the maker" data-es="05 · Sobre el creador">05 · About the maker</div>
+        <h3 data-en="Hi, I'm Dabrin. I build the kind of software I'd want to use." data-es="Hola, soy Dabrin. Construyo software que yo mismo querría usar.">
+          Hi, I'm Dabrin. I build the kind of software I'd want to use.
+        </h3>
+        <p data-en="InkSlate started as a side project after watching a friend who runs a tattoo studio drown in DMs every week. The booking apps out there were either built for nail salons in 2014, or generic SaaS that doesn't speak the language of independent studios."
+           data-es="InkSlate empezó como un side project después de ver a un amigo que tiene un estudio de tatuaje ahogarse en DMs cada semana. Las apps de reservas que existen están hechas o para salones de uñas en 2014, o son SaaS genéricos que no hablan el idioma de los estudios independientes.">
+          InkSlate started as a side project after watching a friend who runs a tattoo studio drown in DMs every week. The booking apps out there were either built for nail salons in 2014, or generic SaaS that doesn't speak the language of independent studios.
+        </p>
+        <p data-en="So I'm building something focused: editorial design, a flow that respects everyone's time, and a price that makes sense for a single artist or a small atelier. Built in Costa Rica, from day one."
+           data-es="Así que estoy construyendo algo enfocado: diseño editorial, un flujo que respeta el tiempo de todos, y un precio que tiene sentido para un artista solo o un atelier pequeño. Hecho en Costa Rica, desde el día uno.">
+          So I'm building something focused: editorial design, a flow that respects everyone's time, and a price that makes sense for a single artist or a small atelier. Built in Costa Rica, from day one.
+        </p>
+        <div class="signature">
+          <div>
+            <strong>Dabrin Najera</strong>
+            <span class="role" data-en="Founder · Designer · Engineer" data-es="Fundador · Diseñador · Ingeniero">Founder · Designer · Engineer</span>
+          </div>
+          <div style="display:flex; gap:10px; margin-left:auto;">
+            <a href="https://instagram.com/dabrin.najera" class="btn btn-ghost" style="padding: 8px 14px; font-size: 12px;">@dabrin.najera</a>
+            <a href="https://instagram.com/inkslate_cr" class="btn btn-ghost" style="padding: 8px 14px; font-size: 12px;">@inkslate_cr</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="v1-cta-band" id="waitlist">
+  <div class="container-tight">
+    <div class="eyebrow" data-en="Early access · Issue 01" data-es="Acceso anticipado · Edición 01">Early access · Issue 01</div>
+    <h2>
+      <span data-en="The studio you run," data-es="El estudio que llevas,">The studio you run,</span><br/>
+      <em data-en="finally on a good system." data-es="por fin en un buen sistema.">finally on a good system.</em>
+    </h2>
+    <p data-en="Join the waitlist to get early access, lock in launch pricing, and help shape what InkSlate becomes." data-es="Únete a la lista de espera para acceso anticipado, asegurar el precio de lanzamiento, y ayudar a moldear lo que InkSlate será.">
+      Join the waitlist to get early access, lock in launch pricing, and help shape what InkSlate becomes.
+    </p>
+    <form class="btns" onsubmit="event.preventDefault(); this.querySelector('button').textContent = this.dataset.lang === 'es' ? 'Listo. Te escribimos pronto ✓' : 'Done. Talk soon ✓';">
+      <input type="email" required placeholder="you@studio.com" style="padding: 14px 20px; border-radius: 999px; border: 1px solid var(--border-hi); background: rgba(255,255,255,0.04); color: var(--text); font-family: inherit; font-size: 14px; min-width: 260px; outline: none;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border-hi)'">
+      <button type="submit" class="btn btn-primary" data-en="Reserve my spot →" data-es="Reservar mi lugar →">Reserve my spot →</button>
+    </form>
+    <div style="margin-top: 18px; font-size: 12px; color: var(--text-mute);" data-en="Or contact sales for studios with 5+ artists." data-es="O contacta a ventas para estudios con 5+ artistas.">Or contact sales for studios with 5+ artists.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="v1-footer" id="sales">
+  <div class="container">
+    <div class="v1-footer-grid">
+      <div>
+        <div class="v1-brand" style="margin-bottom: 18px;">
+          <div class="glyph">I</div>
+          <strong>InkSlate</strong>
+        </div>
+        <p style="font-size: 13px; color: var(--text-dim); max-width: 360px; margin: 0;" data-en="Booking that respects the craft. Made in Costa Rica." data-es="Reservas que respetan el oficio. Hecho en Costa Rica.">
+          Booking that respects the craft. Made in Costa Rica.
+        </p>
+      </div>
+      <div>
+        <h5 data-en="Product" data-es="Producto">Product</h5>
+        <div class="v1-footer-links">
+          <a href="#how" data-en="How it works" data-es="Cómo funciona">How it works</a>
+          <a href="#features" data-en="Features" data-es="Funciones">Features</a>
+          <a href="#pricing" data-en="Pricing" data-es="Precios">Pricing</a>
+          <a href="#waitlist" data-en="Waitlist" data-es="Lista de espera">Waitlist</a>
+        </div>
+      </div>
+      <div>
+        <h5 data-en="Contact" data-es="Contacto">Contact</h5>
+        <div class="v1-footer-links">
+          <a href="/cdn-cgi/l/email-protection#28404d444447684146435b44495c4d06495858"><span class="__cf_email__" data-cfemail="721a171e1e1d321b1c19011e1306175c130202">[email&#160;protected]</span></a>
+          <a href="https://instagram.com/inkslate_cr">@inkslate_cr</a>
+          <a href="https://instagram.com/dabrin.najera">@dabrin.najera</a>
+          <a href="#sales" data-en="Talk to sales" data-es="Habla con ventas">Talk to sales</a>
+        </div>
+      </div>
+    </div>
+    <div class="v1-footer-bottom">
+      <span data-en="© 2026 InkSlate. All rights reserved." data-es="© 2026 InkSlate. Todos los derechos reservados.">© 2026 InkSlate. All rights reserved.</span>
+      <span data-en="Designed and built in San José, CR." data-es="Diseñado y hecho en San José, CR.">Designed and built in San José, CR.</span>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="i18n.js"></script>
+</body>
+</html>
